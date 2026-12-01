@@ -186,7 +186,7 @@ No GPU, no cloud server, no 24/7 datacenter. As long as the machine is on and on
 1. **Prepare a machine** — Windows 10/11, stays powered and online.
 2. **Prepare exchange API keys** — create keys on Binance / Gate / OKX; enable **futures trading only**; **never enable withdrawals**; bind an IP whitelist.
 3. **Install** — we handle local deployment, dependencies, and startup config.
-4. **Open the dashboard** — `http://<machine-ip>:8550` (or `http://127.0.0.1:8550` locally).
+4. **Open the dashboard** — open the local panel in your browser (the exact address and port are shown at startup).
 5. **Add accounts** — enter API key / secret (OKX also needs passphrase).
 6. **Add leads** — pick a source, enter the lead ID, set multiplier and initial state.
 7. **Start copying** — switch the lead to Start.
@@ -226,7 +226,7 @@ A: It only trades futures through the API key you provide. Never enable withdraw
 A: In a local data directory. Back up, migrate, or relocate freely. Nothing is uploaded.
 
 **Q: Does the dashboard need a password?**
-A: The current build targets single-user LAN use and has no login. Keep it on a trusted LAN; do not expose port 8550 to the internet.
+A: The current build targets single-user LAN use and has no login. Keep it on a trusted LAN and never expose the dashboard directly to the internet; for remote access, put it behind your own reverse proxy with authentication.
 
 ---
 
