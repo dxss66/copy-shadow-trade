@@ -34,7 +34,7 @@ The program supports five lead data sources, selectable when adding a lead:
 | Source | Basis | Typical latency |
 | --- | --- | --- |
 | **Binance** | Lead's public fill history | ~**2 min** |
-| **Binance Cookie (position copy)** | Lead's current public position snapshot | ~**30 s** |
+| **Binance Cookie (position copy)** | Lead's current public position snapshot or hidden positions (copy required) | ~**30 s** |
 | **Binance Cookie (my positions)** | Your own Binance copy portfolio positions | ~**1 s** |
 | **OKX** | Lead's public fills | ~**1 s** |
 | **OKX (position copy)** | Lead's current public position snapshot | ~**1 s** |
