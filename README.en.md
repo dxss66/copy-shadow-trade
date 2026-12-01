@@ -1,10 +1,10 @@
 **English | [中文](README.md)**
 
-# Copy Trader · Binance / OKX / Gate Copy Trading System
+# CopyShadow · Binance / OKX / Gate Copy Trading System
 
 > Local deployment · Multi-account · Multi-lead · Second-level sync · Full ledger · Runs on modest hardware
 
-**Copy Trader is a multi-account futures copy trading bot for Binance, OKX, and Gate.** It watches a lead trader's fills or position changes in real time and mirrors them — open, add, reduce, close — into your own futures accounts at a multiplier you set. It ships with a full web dashboard, ledgers, statistics, and risk controls.
+**CopyShadow is a multi-account futures copy trading bot for Binance, OKX, and Gate.** It watches a lead trader's fills or position changes in real time and mirrors them — open, add, reduce, close — into your own futures accounts at a multiplier you set. It ships with a full web dashboard, ledgers, statistics, and risk controls.
 
 **Multi-account copying · share gate against position overshoot · per-trade latency measurement · full ledger reconciliation.** Everything runs locally. No cloud server to rent, no funds handed to any third party.
 
@@ -238,7 +238,7 @@ A: The current build targets single-user LAN use and has no login. Keep it on a 
 | Edition | Price | Difference |
 | --- | --- | --- |
 | **Standard** | **666 USDT** | Full feature set + local deployment + lifetime support |
-| **Professional** | **1000 USDT** | Everything in Standard + custom development |
+| **Professional** | **999 USDT** | Everything in Standard + custom development |
 
 ### Both editions include
 
@@ -253,18 +253,14 @@ A: The current build targets single-user LAN use and has no login. Keep it on a 
   - Additional signal sources or data feeds
   - Dashboard layout or extra analytics dimensions
   - Other requests assessed case by case
-- **Adoption reward** — if a requested feature is adopted into the Standard edition, **66 USDT per feature**
-
-> All 10 adopted = up to 660 USDT back. Professional's net cost can be as low as 340 USDT, and those features stay in Standard for everyone.
 
 ### Notes
 
 - Prices are one-time. Exchange fees, trading P&L, hardware, and network costs are not included;
 - Requests beyond 10, or outside "within the existing architecture", are quoted separately;
-- Adoption rewards are settled in USDT once the feature ships;
 - No profit guarantee, no discretionary management, no access to your funds or withdrawal permission.
 
-**Contact: Telegram [@gendancopy](https://t.me/gendancopy)**
+**Contact: Telegram [@CopyShadowOfficial](https://t.me/CopyShadowOfficial)**
 
 ---
 
@@ -278,6 +274,6 @@ Only trade with capital you can afford to lose, and manage your own position siz
 
 ## 10. Contact
 
-- Telegram: **[@gendancopy](https://t.me/gendancopy)**
-- Project: Copy Trader · Multi-Exchange Copy Trading System
+- Telegram: **[@CopyShadowOfficial](https://t.me/CopyShadowOfficial)**
+- Project: CopyShadow · Multi-Exchange Copy Trading System
 - Deployment: local (Windows)
