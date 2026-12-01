@@ -43,8 +43,8 @@ Notes:
 
 - Latency is "from the lead's action to the program noticing it". Actual values depend on network, exchange refresh cadence, and order type.
 - **The ~2 min on Binance is Binance's own public-fill refresh cadence (risk-control / caching), not program lag — it cannot be bypassed.** For faster copying, use Binance Cookie position mode (~30 s) or OKX.
-- Polling interval is configurable per source.
-- Position-snapshot mode only establishes a baseline on first sight of a lead; it does not chase existing positions, so you never size an entry against a position that already ran.
+- Copy sensitivity is configurable per source.
+- Snapshot mode starts from the current state on first sight of a lead and never chases existing positions.
 
 ### Lead account API (Binance)
 
@@ -78,7 +78,7 @@ In other words:
 
 ### 4.1 Multiplier and capital allocation
 
-Each lead has its own multiplier. Order size is derived as `margin ÷ participants ÷ lead balance × multiplier`, then converted to your account's quantity from the lead's actual fill size.
+Each lead has its own multiplier. Order size is mirrored proportionally from the lead's actual position changes into your account.
 
 - Different multipliers per lead;
 - Different multipliers per account for the same lead;
@@ -106,12 +106,12 @@ Per-lead switching, plus all-start / all-close-only / all-listen / all-stop.
 
 ### 4.4 Duplicate and consistency protection
 
-- Every signal carries a unique ID; duplicates never double-order;
-- Unfilled orders go to a pending queue and advance on real exchange state, not blind retry;
-- Per-account serial execution lock prevents concurrent double-sizing;
-- Restart restores from historical baseline; old fills are never re-copied;
-- Single-instance lock per machine;
-- Insufficient balance, rejects, and cancelled orders are never recorded as fills, so the ledger cannot invent positions.
+- Duplicate signals never double-order;
+- Orders advance on real exchange state; failures retry without duplicating;
+- One account's orders execute in sequence — no concurrent double-sizing;
+- Restarts resume from the previous state; old fills are never re-copied;
+- Only one instance runs per machine;
+- Rejected or failed orders are never recorded as fills — the ledger cannot invent positions.
 
 ### 4.5 Ledgers and reconciliation
 
@@ -122,13 +122,13 @@ Per-lead switching, plus all-start / all-close-only / all-listen / all-stop.
 - **Operation log** — every manual or automatic action with its result and reason;
 - **Latency stats** — real fill latency, max latency, skipped records.
 
-History latency is `my fill time − lead fill time`, shown only when the two pair strictly. When they cannot be paired it shows `--`; it never pads with stale fills.
+History latency is measured, not estimated; it shows `--` when data is insufficient.
 
 ### 4.6 Manual operations
 
 - Close a single position;
 - Proportional close (selectable participation, all by default);
-- Proportional add (rounded to step, auto-raised to min size);
+- Proportional add (auto-fitted to exchange minimums);
 - Close all;
 - Set leverage;
 - Sync / backfill lead positions;
@@ -141,30 +141,27 @@ History latency is `my fill time − lead fill time`, shown only when the two pa
 - **Stats** — per-lead returns, drawdown, win rate, copy contribution across periods;
 - **Estimate** — backtest forward return and drawdown range at current multipliers;
 - **Forecast** — compounding projection from historical distribution;
-- Periods: 7D / 30D / 90D / 365D; return and drawdown scored 7:3.
+- Periods: 7D / 30D / 90D / 365D with a combined return/drawdown score.
 
 > Smart combo and forecast are mathematical results over historical data. They do not guarantee future returns.
 
 ### 4.8 Real-time push and dashboard
 
-- Private WebSocket push for positions, balances, and orders on Binance, Gate, OKX;
-- Browser receives via SSE; no manual refresh;
-- Falls back to 10 s REST polling when private WS drops, so manual closes are never missed;
+- Positions, balances, and orders pushed live — no manual refresh;
+- Auto-reconnect with data backfill, so manual closes are never missed;
 - Tab title shows **unrealized PnL | margin balance** — glanceable from another tab;
 - Mobile-adaptive; a phone on the same Wi-Fi works as a remote.
 
 ### 4.9 Network and proxy
 
-- HTTP / SOCKS proxy support;
-- Optional Clash node auto-switching: on consecutive failures it screens available nodes and verifies Binance, OKX, and Gate connectivity;
+- HTTP / SOCKS proxy support, compatible with tools like Clash;
 - Auto-reconnect; a network blip does not stop copying;
-- Every fetch failure is written to the log and dashboard state — no silent signal loss.
+- Every anomaly is written to the log and dashboard state — no silent signal loss.
 
 ### 4.10 Data safety
 
-- All data in a local directory, backup or relocate at will;
-- Config auto-restored from `.bak` if corrupted or missing;
-- Atomic ledger writes; an abnormal exit cannot corrupt files;
+- All data in a local directory — back up, migrate, or relocate at will;
+- An abnormal exit cannot corrupt ledgers or config;
 - Destructive actions (remove lead, clear data) require confirmation.
 
 ---
@@ -220,7 +217,7 @@ A: Lead sources are Binance and OKX only; Gate works as your trading account.
 A: Binance's public fill endpoint refreshes slowly (their risk-control / caching). The program can only poll at that cadence. Use Binance Cookie position mode (~30 s) or OKX (~1 s) for faster copying.
 
 **Q: Will it double-order or double-size?**
-A: Signal dedup, pending queue, per-account execution lock, position-cycle records, and restart baseline protection. Anomalies go to the operation log.
+A: Multiple anti-duplication guards. Anomalies go to the operation log.
 
 **Q: Can the program touch my funds or withdraw?**
 A: It only trades futures through the API key you provide. Never enable withdrawal permission; bind an IP whitelist.
