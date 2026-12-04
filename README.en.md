@@ -8,6 +8,8 @@
 
 **Multi-account copying · share gate against position overshoot · per-trade latency measurement · full ledger reconciliation.** Everything runs locally. No cloud server to rent, no funds handed to any third party.
 
+🌐 Official website: **[https://copyshadow.top/](https://copyshadow.top/)**
+
 ![Dashboard](docs/panel.png)
 
 ---
@@ -272,5 +274,6 @@ Only trade with capital you can afford to lose, and manage your own position siz
 ## 10. Contact
 
 - Telegram: **[@CopyShadowOfficial](https://t.me/CopyShadowOfficial)**
+- Official website: **[https://copyshadow.top/](https://copyshadow.top/)**
 - Project: CopyShadow · Multi-Exchange Copy Trading System
 - Deployment: local (Windows)

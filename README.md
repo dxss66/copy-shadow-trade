@@ -8,6 +8,8 @@
 
 **多账户跟单 · 份额闸门防超量平仓 · 跟单延迟实测 · 完整账本对账**——所有数据在本地，不需要租云服务器，也不需要把资金交给任何第三方平台。
 
+🌐 官网：**[https://copyshadow.top/](https://copyshadow.top/)**
+
 ![管理面板](docs/panel.png)
 
 ---
@@ -286,5 +288,6 @@ A：当前版本面向单人内网使用，面板默认没有登录密码。请�
 ## 十、联系
 
 - Telegram：**[@CopyShadowOfficial](https://t.me/CopyShadowOfficial)**
+- 官网：**[https://copyshadow.top/](https://copyshadow.top/)**
 - 项目：CopyShadow · 多交易所跟单系统
 - 部署方式：本地部署（Windows）
