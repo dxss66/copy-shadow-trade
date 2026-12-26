@@ -1,279 +1,58 @@
-**English | [中文](README.md)**
+[简体中文](README.md) · **English**
 
-# CopyShadow · Binance / OKX / Gate Copy Trading System
+# CopyShadow · Cross-exchange futures copy trading
 
-> Local deployment · Multi-account · Multi-lead · Second-level sync · Full ledger · Runs on modest hardware
+Follow a Binance lead trader from your own OKX account. CopyShadow reads fills or position changes, applies the multiplier you set and sends orders to your exchange account to open, increase, reduce or close a position.
 
-**CopyShadow is a multi-account futures copy trading bot for Binance, OKX, and Gate.** It watches a lead trader's fills or position changes in real time and mirrors them — open, add, reduce, close — into your own futures accounts at a multiplier you set. It ships with a full web dashboard, ledgers, statistics, and risk controls.
+**[7-day trial guide](https://copyshadow.top/docs/quick-start) · [Desktop guide](docs/desktop.en.md) · [Editions and pricing](https://copyshadow.top/#pricing) · [Official support](https://t.me/CopyShadowOfficial)**
 
-**Multi-account copying · share gate against position overshoot · per-trade latency measurement · full ledger reconciliation.** Everything runs locally. No cloud server to rent, no funds handed to any third party.
+This repository contains product documentation and screenshots. CopyShadow is commercial Windows software. The GitHub ZIP contains the documentation and images only. Neither the desktop source code nor the installer is included.
 
-🌐 Official website: **[https://copyshadow.top/](https://copyshadow.top/)**
+## Check a trade before connecting an account
 
-![Dashboard](docs/panel.png)
+Suppose a lead trader with 10,000 USDT in equity opens a position worth 1,000 USDT. Your account has 300 USDT in equity. With a single lead trader, proportional sizing and a 2× multiplier, the estimated order size is
 
----
+```text
+300 ÷ 10,000 × 1,000 × 2 = 60 USDT
+```
 
-## 1. What it does
+The 60 USDT figure measures estimated position value. Contract size, quantity precision and order minimums affect the executable quantity. The multiplier is for illustration only.
 
-- **Copy trading** — pick a lead, set a multiplier, the program follows their entries and exits.
-- **Multi-account** — manage several Binance / Gate / OKX accounts on one machine, each with independent copying and bookkeeping.
-- **Multi-lead** — follow several leads at once, each with its own multiplier and start/stop state.
-- **Multi-source** — Binance public fills, Binance cookie positions, OKX public fills, OKX positions.
-- **Full ledger** — lead ledger, my ledger, history, real fills, operation log, latency stats. All retained, all reconcilable.
-- **Web dashboard** — open from desktop or phone browser; live positions, PnL, margin, lead status, program log.
-- **Risk controls** — latency threshold, duplicate-order guard, balance and min-size checks, auto-reconnect, single-instance lock.
-- **Local data** — ledgers and config stay on your machine; data directory is switchable.
-
----
-
-## 2. Five data sources and their latency
-
-The program supports five lead data sources, selectable when adding a lead:
-
-![New lead](docs/sources.png)
-
-| Source | Basis | Typical latency |
-| --- | --- | --- |
-| **Binance** | Lead's public fill history | ~**2 min** |
-| **Binance Cookie (position copy)** | Lead's current public position snapshot or hidden positions (copy required) | ~**30 s** |
-| **Binance Cookie (my positions)** | Your own Binance copy portfolio positions | ~**1 s** |
-| **OKX** | Lead's public fills | ~**1 s** |
-| **OKX (position copy)** | Lead's current public position snapshot | ~**1 s** |
-
-Notes:
-
-- Latency is "from the lead's action to the program noticing it". Actual values depend on network, exchange refresh cadence, and order type.
-- **The ~2 min on Binance is Binance's own public-fill refresh cadence (risk-control / caching), not program lag — it cannot be bypassed.** For faster copying, use Binance Cookie position mode (~30 s) or OKX.
-- Copy sensitivity is configurable per source.
-- Snapshot mode starts from the current state on first sight of a lead and never chases existing positions.
-
-### Lead account API (Binance)
-
-Bind a **Binance lead-trading account** and publish trades as a lead:
-
-- Your lead account's entries, adds, and exits are mirrored to your followers
-- Can be combined with copy trading: follow a target trader (KOL) first, then publish through your own lead account
-- Followers copy under your name — the **lead-trading profit share is yours**
-
-In other words, this system works in both directions: follow other people's trades, and let others follow yours — on the same machine.
-
----
-
-## 3. Supported exchanges
-
-| Role | Binance | Gate | OKX |
-| --- | --- | --- | --- |
-| Trading account (live) | ✅ | ✅ | ✅ |
-| Trading account (demo) | ✅ | ✅ | ✅ |
-| Lead data source | ✅ 3 types | — | ✅ 2 types |
-
-In other words:
-
-- You can copy into any one or several of Binance, Gate, OKX;
-- Lead data comes from Binance and OKX;
-- Gate provides no lead data source, but works fully as a trading account.
-
----
-
-## 4. Features
-
-### 4.1 Multiplier and capital allocation
-
-Each lead has its own multiplier. Order size is mirrored proportionally from the lead's actual position changes into your account.
-
-- Different multipliers per lead;
-- Different multipliers per account for the same lead;
-- One-click copy of a lead configuration to another account.
-
-### 4.2 Four lead states
-
-| State | Behavior |
+| Question | No sign-in or API key needed |
 | --- | --- |
-| **Start** | Full copying: open, add, reduce, close |
-| **Close-only** | Follow closes, no new entries |
-| **Listen** | Receive and record data, no trading |
-| **Stop** | Fully stop this lead |
+| How much would I copy with my own balance and multiplier? | [Position size calculator](https://copyshadow.top/copy-trading-calculator) |
+| How much did a different fill price cost me? | [Slippage calculator](https://copyshadow.top/slippage-calculator) |
+| Which account do I connect to copy a Binance trader on OKX? | [Setup and troubleshooting](https://copyshadow.top/blog/okx-follow-binance-trader) |
+| Where is the public Binance portfolio ID? | [Find the ID with a screenshot](https://copyshadow.top/blog/binance-lead-id-guide) |
 
-Per-lead switching, plus all-start / all-close-only / all-listen / all-stop.
+## Web trial or Windows desktop?
 
-### 4.3 Order execution
-
-- Follows open, add, reduce, close, and reverse (close then open);
-- Proportional closes: closes the same fraction the lead closed;
-- Cross-exchange copying: lead on Binance, you on Gate or OKX;
-- Handles 10^n-prefixed symbols (`1000PEPE`, `1000SHIB`) contract-size conversion;
-- Handles Gate tokenized stocks (e.g. `TQQQX`) and Gate 0.1-contract fractional sizing;
-- Validates exchange min size, step, and balance before sending — never forces an invalid order.
-
-### 4.4 Duplicate and consistency protection
-
-- Duplicate signals never double-order;
-- Orders advance on real exchange state; failures retry without duplicating;
-- One account's orders execute in sequence — no concurrent double-sizing;
-- Restarts resume from the previous state; old fills are never re-copied;
-- Only one instance runs per machine;
-- Rejected or failed orders are never recorded as fills — the ledger cannot invent positions.
-
-### 4.5 Ledgers and reconciliation
-
-- **Lead ledger** — per-symbol open/close records and current positions;
-- **My ledger** — per-account, per-symbol position and average price;
-- **History** — every copy: symbol, side, qty, price, time, latency;
-- **Real fills** — pulled back from the exchange;
-- **Operation log** — every manual or automatic action with its result and reason;
-- **Latency stats** — real fill latency, max latency, skipped records.
-
-History latency is measured, not estimated; it shows `--` when data is insufficient.
-
-### 4.6 Manual operations
-
-- Close a single position;
-- Proportional close (selectable participation, all by default);
-- Proportional add (auto-fitted to exchange minimums);
-- Close all;
-- Set leverage;
-- Sync / backfill lead positions;
-- Manually clear a position record from the local ledger.
-
-### 4.7 Portfolio optimizer and analytics
-
-- **Smart combo** — genetic search over leads' historical equity curves for a better multiplier set;
-- **Risk parity** — reallocate multipliers by volatility / risk contribution;
-- **Stats** — per-lead returns, drawdown, win rate, copy contribution across periods;
-- **Estimate** — backtest forward return and drawdown range at current multipliers;
-- **Forecast** — compounding projection from historical distribution;
-- Periods: 7D / 30D / 90D / 365D with a combined return/drawdown score.
-
-> Smart combo and forecast are mathematical results over historical data. They do not guarantee future returns.
-
-### 4.8 Real-time push and dashboard
-
-- Positions, balances, and orders pushed live — no manual refresh;
-- Auto-reconnect with data backfill, so manual closes are never missed;
-- Tab title shows **unrealized PnL | margin balance** — glanceable from another tab;
-- Mobile-adaptive; a phone on the same Wi-Fi works as a remote.
-
-### 4.9 Network and proxy
-
-- HTTP / SOCKS proxy support, compatible with tools like Clash;
-- Auto-reconnect; a network blip does not stop copying;
-- Every anomaly is written to the log and dashboard state — no silent signal loss.
-
-### 4.10 Data safety
-
-- All data in a local directory — back up, migrate, or relocate at will;
-- An abnormal exit cannot corrupt ledgers or config;
-- Destructive actions (remove lead, clear data) require confirmation.
-
----
-
-## 5. Requirements
-
-| Item | Requirement |
-| --- | --- |
-| OS | Windows 10 / 11, 64-bit |
-| CPU | **2 cores** |
-| RAM | **4 GB** |
-| Disk | 1 GB+ recommended (ledgers grow with history) |
-| Network | Stable broadband with access to Binance / OKX / Gate; proxy supported |
-| Runtime | Program runs in background, dashboard in browser |
-
-No GPU, no cloud server, no 24/7 datacenter. As long as the machine is on and online, copying continues.
-
----
-
-## 6. Deployment
-
-1. **Prepare a machine** — Windows 10/11, stays powered and online.
-2. **Prepare exchange API keys** — create keys on Binance / Gate / OKX; enable **futures trading only**; **never enable withdrawals**; bind an IP whitelist.
-3. **Install** — we handle local deployment, dependencies, and startup config.
-4. **Open the dashboard** — open the local panel in your browser (the exact address and port are shown at startup).
-5. **Add accounts** — enter API key / secret (OKX also needs passphrase).
-6. **Add leads** — pick a source, enter the lead ID, set multiplier and initial state.
-7. **Start copying** — switch the lead to Start.
-8. **Monitor** — check positions, history, and logs; adjust multipliers or states as needed.
-
-> For first use, run on a small balance or a demo account until accounts, multipliers, order sizes, and ledgers all reconcile, then scale up.
-
----
-
-## 7. FAQ
-
-**Q: Does the computer have to stay on?**
-A: Yes. The program runs locally.
-
-**Q: Do I need a server?**
-A: No. Any Windows machine with 2 cores and 4 GB RAM is enough.
-
-**Q: Can I view the dashboard on my phone?**
-A: Yes, on the same LAN; the UI is mobile-adaptive. The program itself still runs on the PC.
-
-**Q: Multiple leads and multiple accounts at once?**
-A: Yes. Independent multipliers and states for each.
-
-**Q: Can I copy Gate leads?**
-A: Lead sources are Binance and OKX only; Gate works as your trading account.
-
-**Q: Why is Binance ~2 minutes?**
-A: Binance's public fill endpoint refreshes slowly (their risk-control / caching). The program can only poll at that cadence. Use Binance Cookie position mode (~30 s) or OKX (~1 s) for faster copying.
-
-**Q: Will it double-order or double-size?**
-A: Multiple anti-duplication guards. Anomalies go to the operation log.
-
-**Q: Can the program touch my funds or withdraw?**
-A: It only trades futures through the API key you provide. Never enable withdrawal permission; bind an IP whitelist.
-
-**Q: Where are ledgers and config stored?**
-A: In a local data directory. Back up, migrate, or relocate freely. Nothing is uploaded.
-
-**Q: Does the dashboard need a password?**
-A: The current build targets single-user LAN use and has no login. Keep it on a trusted LAN and never expose the dashboard directly to the internet; for remote access, put it behind your own reverse proxy with authentication.
-
----
-
-## 8. Pricing
-
-| Edition | Price | Difference |
+| | Web trial | Windows desktop |
 | --- | --- | --- |
-| **Standard** | **666 USDT** | Full feature set + local deployment + lifetime support |
-| **Professional** | **999 USDT** | Everything in Standard + custom development |
+| Runs on | Cloud, managed in a browser | Your Windows computer, managed in a browser |
+| Lead traders | Public Binance and OKX portfolios | Binance, OKX and Gate across [six data sources](docs/desktop.en.md) |
+| Trading accounts | Binance, OKX or Gate | Binance, OKX, Gate, Bitget, HTX and WEEX |
+| Capacity | One trading API and one lead trader | Multiple accounts and lead traders with independent multipliers |
+| Pricing | Free for 7 days | One-time purchase, no profit sharing. Pro includes custom development support |
 
-### Both editions include
+[See current prices and service terms](https://copyshadow.top/#pricing) · [Start a trial](https://copyshadow.top/register)
 
-- Full feature set: five data sources, multi-account, multi-lead, full ledgers, web dashboard, risk controls;
-- One local deployment: we install, configure, and verify remotely;
-- Lifetime support and maintenance: setup issues, exchange API changes, dependency upgrades, bug fixes.
+> **A free trial can place real orders when connected to a live account.** When the trial expires, new entries stop. You remain responsible for open positions. Futures trading can result in losses. Past performance does not guarantee future returns.
 
-### Professional adds
+## Trace a copied trade
 
-- **Custom development** — up to **10 feature requests**, implemented within the existing architecture, scheduled by complexity
-  - Custom risk rules (per-symbol caps, intraday drawdown kill-switch, etc.)
-  - Additional signal sources or data feeds
-  - Dashboard layout or extra analytics dimensions
-  - Other requests assessed case by case
+![CopyShadow desktop dashboard showing accounts, lead traders and positions](docs/panel.png)
 
-### Notes
+1. **Signal** — Look for the entry or exit in the lead trader’s ledger. If it is missing, check the source, portfolio ID and task start time.
+2. **Execution** — Check side, quantity and latency in the activity history. If no order was placed, look for a skip reason or an exchange response.
+3. **Fill** — Reconcile your local ledger with exchange fills. For partial fills, compare volume-weighted average prices for the same trade.
 
-- Prices are one-time. Exchange fees, trading P&L, hardware, and network costs are not included;
-- Requests beyond 10, or outside "within the existing architecture", are quoted separately;
-- No profit guarantee, no discretionary management, no access to your funds or withdrawal permission.
+[Signal without a fill](https://copyshadow.top/blog/signal-no-fill-reasons) · [Reconcile your ledger](https://copyshadow.top/blog/ledger-reconciliation-guide) · [Compare sizing modes](https://copyshadow.top/blog/follow-modes-explained)
 
-**Contact: Telegram [@CopyShadowOfficial](https://t.me/CopyShadowOfficial)**
+## Safety and support
 
----
+- On desktop, use listen-only mode to check signals. Before enabling execution, verify the account, trading environment, lead trader and multiplier. Stopping a task leaves existing positions open.
+- Leave withdrawals disabled on trading API keys. Keep the desktop dashboard on a trusted network and off the public internet.
+- For public questions, include the software version, exchange, signal source, time and a redacted error message. Keep keys, cookies, verification codes, license codes, raw logs and account screenshots private.
 
-## 9. Risk disclosure
-
-Futures trading is highly leveraged and volatile. Copy trading does not guarantee profit; past performance does not indicate future results. A lead's strategy can lose money. The program only executes your configured copying and is not investment advice.
-
-Only trade with capital you can afford to lose, and manage your own position sizing, leverage, and risk.
-
----
-
-## 10. Contact
-
-- Telegram: **[@CopyShadowOfficial](https://t.me/CopyShadowOfficial)**
-- Official website: **[https://copyshadow.top/](https://copyshadow.top/)**
-- Project: CopyShadow · Multi-Exchange Copy Trading System
-- Deployment: local (Windows)
+[Website](https://copyshadow.top/) · [Security](https://copyshadow.top/security) · [FAQ](https://copyshadow.top/faq) · Current Telegram support [@CopyShadowOfficial](https://t.me/CopyShadowOfficial)
